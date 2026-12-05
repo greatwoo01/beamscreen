@@ -282,7 +282,29 @@ window.RTC = (function () {
     const data = await unpack(code);
     if (data.t !== "answer") throw new Error("这不是一个有效的应答码");
     if (!S.pc) throw new Error("请先生成邀请码");
-    await S.pc.setRemoteDescription({ type: "answer", sdp: data.sdp });
+
+    const pc = S.pc;
+    if (pc.signalingState === "stable") {
+      // 应答已应用过（重复点击或刷新后重放），视为成功
+      if (pc.remoteDescription && pc.remoteDescription.type === "answer") {
+        return { already: true };
+      }
+      throw new Error("当前没有等待应答的邀请码，请重新生成邀请码后再试");
+    }
+    if (pc.signalingState !== "have-local-offer") {
+      throw new Error("连接状态已变化（" + pc.signalingState + "），请重新生成邀请码后再试");
+    }
+
+    try {
+      await pc.setRemoteDescription({ type: "answer", sdp: data.sdp });
+      return { already: false };
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      if (msg.indexOf("Called in wrong state") >= 0) {
+        throw new Error("该应答码已提交过或已失效，请重新生成邀请码后再试");
+      }
+      throw new Error("应答码与当前邀请码不匹配，请确认双方使用的是最新一次生成的码（" + msg + "）");
+    }
   }
 
   function sendChat(text) {

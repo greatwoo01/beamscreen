@@ -744,12 +744,19 @@
   async function applyAnswerCode() {
     const code = el.answerIn.value.trim();
     if (!code) { setStatus(el.hostStatus, "请先粘贴对方返回的应答码。", "err"); return; }
+    el.btnApplyAnswer.disabled = true;
     setStatus(el.hostStatus, "正在提交应答码…");
     try {
-      await RTC.applyAnswer(code);
-      setStatus(el.hostStatus, "应答已提交，正在建立 P2P 连接…", "ok");
+      const res = await RTC.applyAnswer(code);
+      if (res && res.already) {
+        setStatus(el.hostStatus, "应答码已经提交过了，连接正在建立，无需重复点击。", "ok");
+      } else {
+        setStatus(el.hostStatus, "应答已提交，正在建立 P2P 连接…", "ok");
+      }
     } catch (e) {
       setStatus(el.hostStatus, "连接失败：" + e.message, "err");
+    } finally {
+      el.btnApplyAnswer.disabled = false;
     }
   }
 
