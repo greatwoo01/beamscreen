@@ -183,12 +183,6 @@ window.RTC = (function () {
     });
   }
 
-  function b64encode(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    bytes.forEach((b) => { bin += String.fromCharCode(b); });
-    return btoa(bin);
-  }
   function b64decode(code) {
     const clean = code.trim().replace(/\s+/g, "");
     const bin = atob(clean);
@@ -197,27 +191,95 @@ window.RTC = (function () {
     return new TextDecoder().decode(bytes);
   }
 
+  /* 邀请码编码：前缀（1 = gzip，0 = 未压缩）+ Base64URL。
+     SDP 里的 CRLF 在编码前压缩为 LF，解码后再还原。
+     无前缀的旧版 Base64(JSON) 仍可解析。 */
+  const canCompress = typeof CompressionStream !== "undefined";
+
+  function bytesToB64url(bytes) {
+    let bin = "";
+    const step = 0x8000;
+    for (let i = 0; i < bytes.length; i += step) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64urlToBytes(str) {
+    const s = str.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = s.length % 4 ? "=".repeat(4 - (s.length % 4)) : "";
+    const bin = atob(s + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function gzipBytes(bytes) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function gunzipBytes(bytes) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function pack(data) {
+    const slim = { ...data };
+    if (typeof slim.sdp === "string") slim.sdp = slim.sdp.replace(/\r\n/g, "\n");
+    const bytes = new TextEncoder().encode(JSON.stringify(slim));
+    if (canCompress) {
+      try {
+        return "1" + bytesToB64url(await gzipBytes(bytes));
+      } catch (e) { /* 压缩失败时退回未压缩 */ }
+    }
+    return "0" + bytesToB64url(bytes);
+  }
+
+  async function unpack(code) {
+    const clean = code.trim().replace(/\s+/g, "");
+    let data;
+    if (clean[0] === "1" || clean[0] === "0") {
+      if (clean[0] === "1" && typeof DecompressionStream === "undefined") {
+        throw new Error("当前浏览器不支持解析压缩邀请码，请升级浏览器");
+      }
+      let bytes = b64urlToBytes(clean.slice(1));
+      if (clean[0] === "1") {
+        try {
+          bytes = await gunzipBytes(bytes);
+        } catch (e) {
+          throw new Error("邀请码解析失败，请确认内容完整复制");
+        }
+      }
+      data = JSON.parse(new TextDecoder().decode(bytes));
+    } else {
+      data = JSON.parse(b64decode(clean));
+    }
+    if (typeof data.sdp === "string") data.sdp = data.sdp.replace(/\r?\n/g, "\r\n");
+    return data;
+  }
+
   async function makeOffer() {
     const pc = ensurePeer(true);
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     await waitIce(pc);
-    return b64encode(JSON.stringify({ t: "offer", sdp: pc.localDescription.sdp }));
+    return pack({ t: "offer", sdp: pc.localDescription.sdp });
   }
 
   async function acceptOfferMakeAnswer(code) {
-    const data = JSON.parse(b64decode(code));
+    const data = await unpack(code);
     if (data.t !== "offer") throw new Error("这不是一个有效的邀请码");
     const pc = ensurePeer(false);
     await pc.setRemoteDescription({ type: "offer", sdp: data.sdp });
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
     await waitIce(pc);
-    return b64encode(JSON.stringify({ t: "answer", sdp: pc.localDescription.sdp }));
+    return pack({ t: "answer", sdp: pc.localDescription.sdp });
   }
 
   async function applyAnswer(code) {
-    const data = JSON.parse(b64decode(code));
+    const data = await unpack(code);
     if (data.t !== "answer") throw new Error("这不是一个有效的应答码");
     if (!S.pc) throw new Error("请先生成邀请码");
     await S.pc.setRemoteDescription({ type: "answer", sdp: data.sdp });

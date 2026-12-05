@@ -732,7 +732,7 @@
       }
       const code = await RTC.makeOffer();
       el.offerOut.value = code;
-      setStatus(el.hostStatus, "邀请码已生成，发给对方；对方返回应答码后粘贴到下方。", "ok");
+      setStatus(el.hostStatus, "邀请码已生成（" + code.length + " 字符，已压缩），发给对方；对方返回应答码后粘贴到下方。", "ok");
       toast("邀请码已生成");
     } catch (e) {
       setStatus(el.hostStatus, "生成失败：" + e.message, "err");
@@ -764,7 +764,7 @@
       }
       const answer = await RTC.acceptOfferMakeAnswer(code);
       el.answerOut.value = answer;
-      setStatus(el.guestStatus, "应答码已生成，复制并回传给发起方。", "ok");
+      setStatus(el.guestStatus, "应答码已生成（" + answer.length + " 字符），复制并回传给发起方。", "ok");
       toast("应答码已生成");
     } catch (e) {
       setStatus(el.guestStatus, "生成失败：" + e.message, "err");
