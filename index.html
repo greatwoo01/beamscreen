@@ -4,14 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#080A0F" />
-<title>BeamScreen · 浏览器屏幕共享</title>
-<meta name="description" content="在浏览器里直接分享屏幕，配合摄像头、语音与在线聊天。局域网零配置，公网可接信令与 TURN。" />
+<title>BeamScreen · Galène 浏览器课堂</title>
+<meta name="description" content="基于 Galène 本地 SFU 的浏览器课堂：教师授课、学生屏幕巡查、摄像头、语音与聊天。" />
 <link rel="stylesheet" href="styles.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234C8DFF'/%3E%3Crect x='7' y='9' width='18' height='12' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 25h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
 </head>
 <body>
-
-<!-- ============ Icon sprite ============ -->
 <svg class="svg-defs" aria-hidden="true">
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
   <symbol id="i-screen-up" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M12 12V7"/><path d="m9 10 3-3 3 3"/></symbol>
@@ -31,29 +29,21 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
   <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
-  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
-  <symbol id="i-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
   <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
-  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></symbol>
   <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></symbol>
   <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+  <symbol id="i-volume-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></symbol>
 </svg>
 
-<!-- insecure context banner -->
 <div class="ctx-banner" id="ctx-banner">
   <svg class="ic"><use href="#i-warning"/></svg>
-  <span>当前页面不是安全上下文（HTTPS / localhost）。浏览器会禁止屏幕与摄像头采集，请改用 <code>https://</code> 或 <code>localhost</code> 访问。</span>
+  <span>当前页面不是安全上下文。请使用 <code>https://</code> 或 <code>localhost</code>，否则浏览器会禁止屏幕、摄像头与麦克风采集。</span>
 </div>
 
 <div id="app">
-
-  <!-- ==================== LOBBY ==================== -->
   <section class="view is-active" id="view-lobby">
     <header class="lobby-nav">
       <div class="brand">
@@ -61,132 +51,67 @@
         <span class="brand-name">Beam<em>Screen</em></span>
       </div>
       <div class="lobby-nav-right">
-        <button class="ghost-btn" data-open-help>
-          <svg class="ic ic-sm"><use href="#i-server"/></svg> 部署说明
-        </button>
-        <button class="ghost-btn" data-open-settings>
-          <svg class="ic ic-sm"><use href="#i-gear"/></svg> 设置
-        </button>
+        <button class="ghost-btn" data-open-help><svg class="ic ic-sm"><use href="#i-server"/></svg> 树莓派部署</button>
+        <button class="ghost-btn" data-open-settings><svg class="ic ic-sm"><use href="#i-gear"/></svg> 设置</button>
       </div>
     </header>
 
     <main class="lobby-main">
       <div class="lobby-copy">
-        <span class="eyebrow">
-          <span class="tag"><svg class="ic" style="width:11px;height:11px"><use href="#i-zap"/></svg> 无需安装</span>
-          打开网址即用 · 浏览器原生 WebRTC
-        </span>
-        <h1>把屏幕分享给<br><span class="grad">任何一个浏览器</span></h1>
-        <p>屏幕共享、摄像头、语音与文字聊天，全部在浏览器内完成。局域网可零配置直连，公网可接入信令服务器与 TURN 中继，覆盖大多数网络环境。</p>
-
+        <span class="eyebrow"><span class="tag"><svg class="ic" style="width:11px;height:11px"><use href="#i-zap"/></svg> Galène 本地 SFU</span> 有线局域网 · 适合小班课堂</span>
+        <h1>一块屏幕，<br><span class="grad">看见整个课堂</span></h1>
+        <p>教师分享屏幕、摄像头与语音；学生用浏览器加入。教师可同时巡查学生屏幕，点开任意一路查看高清细节。</p>
         <ul class="feature-list">
-          <li>
-            <span class="f-ic"><svg class="ic"><use href="#i-screen-up"/></svg></span>
-            <div><b>一键共享屏幕</b><span>整个屏幕、窗口或标签页</span></div>
-          </li>
-          <li>
-            <span class="f-ic"><svg class="ic"><use href="#i-video"/></svg></span>
-            <div><b>摄像头 + 语音</b><span>画中画同屏，边看边聊</span></div>
-          </li>
-          <li>
-            <span class="f-ic"><svg class="ic"><use href="#i-message"/></svg></span>
-            <div><b>实时文字聊天</b><span>基于 DataChannel 直连</span></div>
-          </li>
-          <li>
-            <span class="f-ic"><svg class="ic"><use href="#i-shield"/></svg></span>
-            <div><b>端到端加密</b><span>WebRTC 强制 DTLS-SRTP</span></div>
-          </li>
+          <li><span class="f-ic"><svg class="ic"><use href="#i-screen-up"/></svg></span><div><b>教师授课画面</b><span>屏幕、摄像头与语音独立控制</span></div></li>
+          <li><span class="f-ic"><svg class="ic"><use href="#i-users"/></svg></span><div><b>学生屏幕巡查</b><span>低码率网格，选中后切换高清</span></div></li>
+          <li><span class="f-ic"><svg class="ic"><use href="#i-message"/></svg></span><div><b>课堂实时聊天</b><span>消息由 Galène 分发并保留历史</span></div></li>
+          <li><span class="f-ic"><svg class="ic"><use href="#i-shield"/></svg></span><div><b>本地媒体转发</b><span>WebRTC 逐跳 DTLS-SRTP 加密</span></div></li>
         </ul>
       </div>
 
       <div class="lobby-card">
         <div class="segmented" id="lobby-tabs">
-          <button type="button" data-mode="create" class="is-active">创建房间</button>
-          <button type="button" data-mode="join">加入房间</button>
+          <button type="button" data-role="teacher" class="is-active">教师进入</button>
+          <button type="button" data-role="student">学生加入</button>
         </div>
-
         <form id="lobby-form" autocomplete="off">
           <div class="field">
-            <label for="input-name">你的名字</label>
-            <input class="input" id="input-name" maxlength="16" placeholder="例如：林小满" value="林小满" />
+            <label for="input-server">Galène 地址</label>
+            <input class="input" id="input-server" placeholder="同源部署留空，或 https://192.168.1.20:8443" inputmode="url" />
           </div>
-
-          <div data-pane="create">
-            <div class="preview-box" id="preview-box">
-              <video id="preview-video" autoplay muted playsinline hidden></video>
-              <div class="preview-avatar" id="preview-placeholder">
-                <span class="big-av" id="preview-initial">林</span>
-                <span>摄像头预览 · 进入后可随时开关</span>
-              </div>
-              <span class="preview-badge"><span class="dot"></span> 本地预览</span>
-            </div>
-
-            <div class="toggle-row">
-              <div>
-                <div class="tr-label">使用真实设备</div>
-                <div class="tr-sub">开启后将请求摄像头 / 屏幕权限</div>
-              </div>
-              <button type="button" class="switch" id="switch-realdev" aria-pressed="false"></button>
-            </div>
-
-            <div class="field" style="margin-bottom:18px">
-              <label for="input-room-create">房间码</label>
-              <div class="input-row">
-                <input class="input" id="input-room-create" readonly value="BEAM-4821" style="font-family:var(--mono);letter-spacing:.06em" />
-                <button type="button" class="ghost-btn" id="btn-regen" style="flex:0 0 auto">换一个</button>
-              </div>
-            </div>
+          <div class="field">
+            <label for="input-room">课堂组名</label>
+            <input class="input" id="input-room" value="classroom" required style="font-family:var(--mono);letter-spacing:.04em" />
           </div>
-
-          <div data-pane="join" hidden>
-            <div class="field">
-              <label for="input-room-join">房间码</label>
-              <input class="input" id="input-room-join" placeholder="输入 8 位房间码，如 BEAM-4821" style="font-family:var(--mono);letter-spacing:.06em" />
-            </div>
-            <div class="toggle-row">
-              <div>
-                <div class="tr-label">以观看者身份加入</div>
-                <div class="tr-sub">不主动共享屏幕，仅接收画面</div>
-              </div>
-              <button type="button" class="switch is-on" id="switch-viewer" aria-pressed="true"></button>
-            </div>
+          <div class="field">
+            <label for="input-name">登录名</label>
+            <input class="input" id="input-name" maxlength="32" value="teacher" required />
           </div>
-
-          <button class="primary-btn" type="submit" id="btn-enter">
-            进入房间
-            <svg class="ic"><use href="#i-arrow-right"/></svg>
-          </button>
-          <p class="micro">演示模式默认开启，无需任何权限即可体验完整界面。</p>
+          <div class="field">
+            <label for="input-password">密码</label>
+            <input class="input" id="input-password" type="password" placeholder="输入 Galène 账号密码" />
+            <p class="set-hint" id="role-hint">教师账号需要 op 权限；课堂组须提前在服务器配置。</p>
+          </div>
+          <button class="primary-btn" type="submit" id="btn-enter">进入课堂 <svg class="ic"><use href="#i-arrow-right"/></svg></button>
+          <p class="micro" id="lobby-status" aria-live="polite">不会保存密码；屏幕共享始终需要本人浏览器授权。</p>
         </form>
-
         <div class="trust-row">
-          <span><svg class="ic"><use href="#i-lock"/></svg> 端到端加密</span>
-          <span><svg class="ic"><use href="#i-wifi"/></svg> 局域网直连</span>
-          <span><svg class="ic"><use href="#i-globe"/></svg> 公网可用</span>
+          <span><svg class="ic"><use href="#i-server"/></svg> 本地 SFU</span>
+          <span><svg class="ic"><use href="#i-lock"/></svg> HTTPS</span>
+          <span><svg class="ic"><use href="#i-wifi"/></svg> 无需公网</span>
         </div>
       </div>
     </main>
   </section>
 
-  <!-- ==================== ROOM ==================== -->
   <section class="view" id="view-room">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark"><svg class="ic"><use href="#i-monitor"/></svg></span>
-        <span class="brand-name">Beam<em>Screen</em></span>
-      </div>
-
-      <div class="room-code">
-        <span class="label">房间</span>
-        <strong id="room-code-text">BEAM-4821</strong>
-        <button class="icon-btn" id="btn-copy-room" title="复制房间码">
-          <svg class="ic"><use href="#i-copy"/></svg>
-        </button>
-      </div>
-
+      <div class="brand"><span class="brand-mark"><svg class="ic"><use href="#i-monitor"/></svg></span><span class="brand-name">Beam<em>Screen</em></span></div>
+      <div class="room-code"><span class="label">课堂</span><strong id="room-code-text">classroom</strong><button class="icon-btn" id="btn-copy-room" title="复制学生加入链接"><svg class="ic"><use href="#i-copy"/></svg></button></div>
       <div class="topbar-right">
-        <div class="pill" id="conn-pill"><span class="dot"></span><span id="conn-text">演示模式</span></div>
-        <div class="pill mono" id="latency-pill"><svg class="ic" style="width:12px;height:12px"><use href="#i-activity"/></svg><span id="latency-text">32 ms</span></div>
+        <div class="pill role-pill" id="role-pill">学生</div>
+        <div class="pill off" id="conn-pill"><span class="dot"></span><span id="conn-text">未连接</span></div>
+        <div class="pill mono" id="latency-pill"><svg class="ic" style="width:12px;height:12px"><use href="#i-activity"/></svg><span id="latency-text">-- ms</span></div>
         <div class="avatar-stack" id="avatar-stack"></div>
         <button class="icon-btn" data-open-settings title="设置"><svg class="ic"><use href="#i-gear"/></svg></button>
         <button class="icon-btn" data-open-help title="部署说明"><svg class="ic"><use href="#i-help"/></svg></button>
@@ -194,217 +119,69 @@
     </header>
 
     <main class="room-main">
-      <div class="stage">
-        <!-- real / mock screen share -->
-        <div class="stage-screen" id="stage-screen">
-          <video id="screen-video" autoplay playsinline muted hidden></video>
-
-          <!-- mock shared screen (visible in demo mode) -->
-          <div class="mockapp" id="mock-screen">
-            <div class="mock-chrome">
-              <div class="dots"><i></i><i></i><i></i></div>
-              <div class="url"><svg class="ic"><use href="#i-lock"/></svg> aurora.app/dashboard</div>
-            </div>
-            <div class="mock-app-body">
-              <aside class="mock-side">
-                <div class="ms-brand">
-                  <span class="ms-logo"><svg class="ic"><use href="#i-sparkle"/></svg></span>
-                  <b>Aurora</b>
-                </div>
-                <div class="ms-item active"><svg class="ic"><use href="#i-activity"/></svg> 总览</div>
-                <div class="ms-item"><svg class="ic"><use href="#i-users"/></svg> 用户</div>
-                <div class="ms-item"><svg class="ic"><use href="#i-message"/></svg> 会话</div>
-                <div class="ms-sec">分析</div>
-                <div class="ms-item"><svg class="ic"><use href="#i-zap"/></svg> 转化漏斗</div>
-                <div class="ms-item"><svg class="ic"><use href="#i-globe"/></svg> 渠道来源</div>
-                <div class="ms-sec">系统</div>
-                <div class="ms-item"><svg class="ic"><use href="#i-gear"/></svg> 设置</div>
-              </aside>
-              <div class="mock-main">
-                <div class="mock-top">
-                  <div>
-                    <h2>数据总览</h2>
-                    <p>2026 年 12 月 · 实时更新</p>
-                  </div>
-                  <div class="mc-actions">
-                    <span class="mc-btn">近 7 天</span>
-                    <span class="mc-btn primary">导出报告</span>
-                  </div>
-                </div>
-                <div class="mock-kpis">
-                  <div class="mock-kpi"><div class="mk-label">活跃用户</div><div class="mk-val">48,210</div><div class="mk-delta">↑ 12.4% 较上周</div></div>
-                  <div class="mock-kpi"><div class="mk-label">平均会话时长</div><div class="mk-val">6<small>m</small> 42<small>s</small></div><div class="mk-delta">↑ 3.1% 较上周</div></div>
-                  <div class="mock-kpi"><div class="mk-label">转化率</div><div class="mk-val">4.86<small>%</small></div><div class="mk-delta down">↓ 0.4% 较上周</div></div>
-                  <div class="mock-kpi"><div class="mk-label">收入</div><div class="mk-val">¥312<small>k</small></div><div class="mk-delta">↑ 8.9% 较上周</div></div>
-                </div>
-                <div class="mock-charts">
-                  <div class="mock-chart-card">
-                    <div class="mcc-head"><b>访问趋势</b><span>近 14 天</span></div>
-                    <svg viewBox="0 0 640 210" preserveAspectRatio="none" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" stop-color="#4C7DFF" stop-opacity="0.26"/>
-                          <stop offset="1" stop-color="#4C7DFF" stop-opacity="0"/>
-                        </linearGradient>
-                      </defs>
-                      <g stroke="#EDF1F8" stroke-width="1">
-                        <line x1="0" y1="50" x2="640" y2="50"/>
-                        <line x1="0" y1="100" x2="640" y2="100"/>
-                        <line x1="0" y1="150" x2="640" y2="150"/>
-                        <line x1="0" y1="200" x2="640" y2="200"/>
-                      </g>
-                      <path d="M0,160 L45,140 L90,150 L135,118 L180,128 L225,96 L270,108 L315,76 L360,86 L405,58 L450,72 L495,44 L540,58 L585,34 L630,44 L640,40 L640,210 L0,210 Z" fill="url(#areaGrad)"/>
-                      <path d="M0,160 L45,140 L90,150 L135,118 L180,128 L225,96 L270,108 L315,76 L360,86 L405,58 L450,72 L495,44 L540,58 L585,34 L630,44 L640,40" fill="none" stroke="#4C7DFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                      <circle cx="585" cy="34" r="4" fill="#fff" stroke="#4C7DFF" stroke-width="2.4"/>
-                    </svg>
-                  </div>
-                  <div class="mock-chart-card">
-                    <div class="mcc-head"><b>渠道占比</b><span>本周</span></div>
-                    <svg viewBox="0 0 300 200" aria-hidden="true">
-                      <g fill="#4C7DFF">
-                        <rect x="18" y="70" width="26" height="120" rx="4" opacity="0.9"/>
-                        <rect x="64" y="40" width="26" height="150" rx="4" opacity="0.9"/>
-                        <rect x="110" y="92" width="26" height="98" rx="4" opacity="0.9"/>
-                      </g>
-                      <g fill="#3DD6B5">
-                        <rect x="156" y="110" width="26" height="80" rx="4" opacity="0.85"/>
-                        <rect x="202" y="64" width="26" height="126" rx="4" opacity="0.85"/>
-                        <rect x="248" y="128" width="26" height="62" rx="4" opacity="0.85"/>
-                      </g>
-                      <g fill="#EDF1F8">
-                        <rect x="0" y="60" width="300" height="1"/>
-                        <rect x="0" y="110" width="300" height="1"/>
-                        <rect x="0" y="160" width="300" height="1"/>
-                      </g>
-                    </svg>
-                  </div>
-                </div>
-                <div class="mock-table">
-                  <div class="mt-head"><b>最近渠道表现</b><span>实时</span></div>
-                  <div class="mt-row head"><span>渠道</span><span>访问</span><span>转化</span><span>状态</span></div>
-                  <div class="mt-row"><span>自然搜索</span><span>18,420</span><span>5.2%</span><span class="mt-pill">正常</span></div>
-                  <div class="mt-row"><span>社交媒体</span><span>12,860</span><span>3.8%</span><span class="mt-pill">正常</span></div>
-                  <div class="mt-row"><span>付费推广</span><span>9,340</span><span>2.1%</span><span class="mt-pill warn">观察</span></div>
-                </div>
-              </div>
-            </div>
+      <div class="workspace">
+        <section class="stage">
+          <div class="stage-screen" id="stage-screen"><video id="screen-video" autoplay playsinline muted hidden></video></div>
+          <div class="stage-empty" id="stage-empty">
+            <div class="se-icon"><svg class="ic"><use href="#i-screen-up"/></svg></div>
+            <h3 id="stage-empty-title">正在连接课堂</h3>
+            <p id="stage-empty-text">连接后，教师的屏幕或摄像头会显示在这里。</p>
+            <button type="button" class="ghost-btn" id="btn-reconnect" hidden>重新连接</button>
           </div>
-        </div>
-
-        <div class="stage-empty is-hidden" id="stage-empty">
-          <div class="se-icon"><svg class="ic"><use href="#i-screen-up"/></svg></div>
-          <h3>还没有人共享屏幕</h3>
-          <p>点击下方「共享屏幕」按钮，选择一个窗口或整个屏幕开始分享。</p>
-        </div>
-
-        <div class="stage-overlay-top" id="stage-overlay">
-          <span class="rec"></span>
-          <span id="stage-overlay-text">正在共享 · Aurora 数据看板</span>
-        </div>
-
-        <div class="pip" id="pip">
-          <video id="cam-video" autoplay muted playsinline hidden></video>
-          <div class="pip-av" id="pip-avatar">
-            <span class="av-circle" id="pip-initial">林</span>
+          <div class="stage-overlay-top" id="stage-overlay" style="opacity:0"><span class="rec"></span><span id="stage-overlay-text"></span></div>
+          <div class="pip" id="pip">
+            <video id="cam-video" autoplay muted playsinline hidden></video>
+            <div class="pip-av is-off" id="pip-avatar"><span class="av-circle" id="pip-initial">我</span></div>
+            <span class="pip-label" id="pip-label"><svg class="ic"><use href="#i-mic-off"/></svg> 本地预览</span>
           </div>
-          <span class="pip-label" id="pip-label"><svg class="ic"><use href="#i-mic"/></svg> 你</span>
-        </div>
+          <div class="control-dock">
+            <button class="dock-btn is-off" id="btn-mic" title="开启麦克风"><svg class="ic" id="icon-mic"><use href="#i-mic-off"/></svg></button>
+            <button class="dock-btn is-off" id="btn-cam" title="开启摄像头"><svg class="ic" id="icon-cam"><use href="#i-video-off"/></svg></button>
+            <button class="dock-btn is-share" id="btn-share" title="共享我的屏幕"><svg class="ic" id="icon-share"><use href="#i-screen-up"/></svg></button>
+            <span class="dock-sep"></span>
+            <button class="dock-btn" id="btn-chat" title="聊天"><svg class="ic"><use href="#i-message"/></svg><span class="dock-badge" id="chat-badge" hidden>0</span></button>
+            <button class="dock-btn" id="btn-people" title="成员"><svg class="ic"><use href="#i-users"/></svg></button>
+            <button class="dock-btn" id="btn-sound" title="关闭远端声音"><svg class="ic" id="icon-sound"><use href="#i-volume"/></svg></button>
+            <span class="dock-sep"></span>
+            <button class="dock-btn is-danger" id="btn-leave" title="离开课堂"><svg class="ic"><use href="#i-phone-off"/></svg></button>
+          </div>
+        </section>
 
-        <div class="control-dock">
-          <button class="dock-btn is-on" id="btn-mic" title="麦克风">
-            <svg class="ic" id="icon-mic"><use href="#i-mic"/></svg>
-          </button>
-          <button class="dock-btn is-on" id="btn-cam" title="摄像头">
-            <svg class="ic" id="icon-cam"><use href="#i-video"/></svg>
-          </button>
-          <button class="dock-btn is-share is-live" id="btn-share" title="共享屏幕">
-            <svg class="ic" id="icon-share"><use href="#i-screen-up"/></svg>
-          </button>
-          <span class="dock-sep"></span>
-          <button class="dock-btn" id="btn-chat" title="聊天">
-            <svg class="ic"><use href="#i-message"/></svg>
-            <span class="dock-badge" id="chat-badge">2</span>
-          </button>
-          <button class="dock-btn" id="btn-people" title="成员">
-            <svg class="ic"><use href="#i-users"/></svg>
-          </button>
-          <button class="dock-btn" id="btn-pair" title="手动直连">
-            <svg class="ic"><use href="#i-link"/></svg>
-          </button>
-          <span class="dock-sep"></span>
-          <button class="dock-btn is-danger" id="btn-leave" title="离开房间">
-            <svg class="ic"><use href="#i-phone-off"/></svg>
-          </button>
-        </div>
+        <section class="stream-gallery" id="stream-gallery">
+          <div class="gallery-head"><div><b>课堂画面</b><span id="gallery-hint">点击查看高清；其他学生画面请求低码率层</span></div><span class="gallery-badge">SFU 多流</span></div>
+          <div class="stream-grid" id="stream-grid"></div>
+          <div class="gallery-empty" id="gallery-empty">学生开启屏幕或摄像头后，会在这里显示。</div>
+        </section>
       </div>
 
       <aside class="side-col" id="side-col">
         <div class="side-tabs" id="side-tabs">
-          <button type="button" data-tab="chat" class="is-active">
-            <svg class="ic" style="width:14px;height:14px"><use href="#i-message"/></svg> 聊天
-          </button>
-          <button type="button" data-tab="people">
-            <svg class="ic" style="width:14px;height:14px"><use href="#i-users"/></svg> 成员 <span class="count" id="people-count">3</span>
-          </button>
-          <button type="button" data-tab="stats">
-            <svg class="ic" style="width:14px;height:14px"><use href="#i-activity"/></svg> 状态
-          </button>
+          <button type="button" data-tab="chat" class="is-active"><svg class="ic" style="width:14px;height:14px"><use href="#i-message"/></svg> 聊天</button>
+          <button type="button" data-tab="people"><svg class="ic" style="width:14px;height:14px"><use href="#i-users"/></svg> 成员 <span class="count" id="people-count">0</span></button>
+          <button type="button" data-tab="stats"><svg class="ic" style="width:14px;height:14px"><use href="#i-activity"/></svg> 状态</button>
         </div>
-
-        <!-- chat -->
         <div class="side-panel is-active" data-panel="chat">
           <div class="chat-list" id="chat-list"></div>
-          <form class="chat-composer" id="chat-form" autocomplete="off">
-            <div class="chat-input-wrap">
-              <textarea id="chat-input" rows="1" maxlength="500" placeholder="发送消息…（Enter 发送 / Shift+Enter 换行）"></textarea>
-              <button class="send-btn" type="submit" title="发送">
-                <svg class="ic"><use href="#i-send"/></svg>
-              </button>
-            </div>
-          </form>
+          <form class="chat-composer" id="chat-form" autocomplete="off"><div class="chat-input-wrap"><textarea id="chat-input" rows="1" maxlength="500" placeholder="发送消息…（Enter 发送 / Shift+Enter 换行）"></textarea><button class="send-btn" type="submit" title="发送"><svg class="ic"><use href="#i-send"/></svg></button></div></form>
         </div>
-
-        <!-- people -->
-        <div class="side-panel" data-panel="people">
-          <div class="people-list" id="people-list"></div>
-        </div>
-
-        <!-- stats -->
+        <div class="side-panel" data-panel="people"><div class="people-list" id="people-list"></div></div>
         <div class="side-panel" data-panel="stats">
           <div class="stats-body">
             <div class="stat-grid">
-              <div class="stat-card"><div class="s-label">延迟 RTT</div><div class="s-val" id="st-rtt">32<small>ms</small></div></div>
-              <div class="stat-card good"><div class="s-label">码率</div><div class="s-val" id="st-bitrate">3.8<small>Mbps</small></div></div>
-              <div class="stat-card"><div class="s-label">分辨率</div><div class="s-val" id="st-res" style="font-size:15px">1920×1080</div></div>
-              <div class="stat-card good"><div class="s-label">丢包</div><div class="s-val" id="st-loss">0.0<small>%</small></div></div>
+              <div class="stat-card"><div class="s-label">延迟 RTT</div><div class="s-val" id="st-rtt">--<small>ms</small></div></div>
+              <div class="stat-card good"><div class="s-label">码率</div><div class="s-val" id="st-bitrate">--<small>Mbps</small></div></div>
+              <div class="stat-card"><div class="s-label">分辨率</div><div class="s-val" id="st-res" style="font-size:15px">--</div></div>
+              <div class="stat-card good"><div class="s-label">丢包</div><div class="s-val" id="st-loss">--<small>%</small></div></div>
             </div>
-
-            <div class="spark-wrap">
-              <div class="spark-head"><span>实时码率</span><em>近 30 秒</em></div>
-              <svg class="spark" id="spark" viewBox="0 0 300 52" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#3DD6B5" stop-opacity="0.3"/>
-                    <stop offset="1" stop-color="#3DD6B5" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path id="spark-area" fill="url(#sparkGrad)"/>
-                <path id="spark-line" fill="none" stroke="#3DD6B5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
+            <div class="spark-wrap"><div class="spark-head"><span>选中画面码率</span><em>近 30 次采样</em></div><svg class="spark" id="spark" viewBox="0 0 300 52" preserveAspectRatio="none"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DD6B5" stop-opacity="0.3"/><stop offset="1" stop-color="#3DD6B5" stop-opacity="0"/></linearGradient></defs><path id="spark-area" fill="url(#sparkGrad)"/><path id="spark-line" fill="none" stroke="#3DD6B5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <div class="kv-list">
-              <div class="kv"><span class="k">连接类型</span><span class="v ok" id="st-conn">局域网直连 P2P</span></div>
-              <div class="kv"><span class="k">视频编码</span><span class="v" id="st-codec">H.264 / 30fps</span></div>
-              <div class="kv"><span class="k">音频编码</span><span class="v">Opus 48kHz · 单声道</span></div>
-              <div class="kv"><span class="k">加密</span><span class="v ok">DTLS-SRTP</span></div>
-              <div class="kv"><span class="k">ICE 服务器</span><span class="v" id="st-ice">STUN 已配置</span></div>
-              <div class="kv"><span class="k">传输</span><span class="v" id="st-transport">SRTP / SCTP</span></div>
+              <div class="kv"><span class="k">连接架构</span><span class="v ok" id="st-conn">Galène SFU</span></div>
+              <div class="kv"><span class="k">视频编码</span><span class="v" id="st-codec">--</span></div>
+              <div class="kv"><span class="k">加密</span><span class="v ok">逐跳 DTLS-SRTP</span></div>
+              <div class="kv"><span class="k">ICE 候选</span><span class="v" id="st-ice">由服务器配置</span></div>
+              <div class="kv"><span class="k">传输</span><span class="v" id="st-transport">WebRTC</span></div>
             </div>
-
-            <p class="stat-note" style="margin-top:14px">
-              演示模式下指标为模拟数据。切换「真实设备 / 手动直连」后，统计面板会接入 RTCPeerConnection 的 <code>getStats()</code> 采样。
-            </p>
+            <p class="stat-note" style="margin-top:14px">指标来自当前选中画面的 RTCPeerConnection；未采集到时显示 --，不使用模拟数据。</p>
           </div>
         </div>
       </aside>
@@ -413,235 +190,72 @@
   </section>
 </div>
 
-<!-- ==================== Settings drawer ==================== -->
 <div class="scrim" id="settings-scrim"></div>
 <aside class="drawer" id="settings-drawer" aria-label="设置">
-  <div class="drawer-head">
-    <h3>房间设置</h3>
-    <button class="icon-btn" data-close-settings><svg class="ic"><use href="#i-x"/></svg></button>
-  </div>
+  <div class="drawer-head"><h3>课堂设置</h3><button class="icon-btn" data-close-settings><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div class="drawer-body">
     <div class="set-group">
-      <h4>设备</h4>
-      <div class="set-row">
-        <label>摄像头</label>
-        <div class="select-wrap">
-          <select id="sel-camera"><option>前置摄像头（默认）</option><option>外接 USB 摄像头</option></select>
-          <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
-        </div>
-      </div>
-      <div class="set-row">
-        <label>麦克风</label>
-        <div class="select-wrap">
-          <select id="sel-mic"><option>麦克风阵列（默认）</option><option>耳机麦克风</option></select>
-          <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
-        </div>
-      </div>
-      <div class="set-row">
-        <label>扬声器</label>
-        <div class="select-wrap">
-          <select id="sel-speaker"><option>系统默认输出</option><option>外接显示器扬声器</option></select>
-          <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="set-group">
       <h4>共享画质</h4>
-      <div class="seg-sm" id="quality-seg">
-        <button type="button" data-quality="720">720p</button>
-        <button type="button" data-quality="1080" class="is-active">1080p</button>
-        <button type="button" data-quality="native">原画</button>
-      </div>
-      <p class="set-hint">原画会尽量保持源分辨率，代价是更高的带宽占用。</p>
+      <div class="seg-sm" id="quality-seg"><button type="button" data-quality="720">720p</button><button type="button" data-quality="1080" class="is-active">1080p</button><button type="button" data-quality="native">原画</button></div>
+      <p class="set-hint">从下一次共享开始生效。支持 simulcast 的学生浏览器会发送高 / 低两层，教师端未选中画面请求 video-low。</p>
     </div>
-
     <div class="set-group">
-      <h4>连接方式</h4>
-      <div class="seg-sm" id="mode-seg">
-        <button type="button" data-mode="demo" class="is-active">演示模式</button>
-        <button type="button" data-mode="manual">手动直连</button>
-        <button type="button" data-mode="auto">信令服务器</button>
+      <h4>当前连接</h4>
+      <div class="kv-list">
+        <div class="kv"><span class="k">服务器</span><span class="v" id="settings-server">同源</span></div>
+        <div class="kv"><span class="k">身份</span><span class="v" id="settings-role">尚未加入</span></div>
+        <div class="kv"><span class="k">权限</span><span class="v" id="settings-permissions">--</span></div>
       </div>
-      <p class="set-hint" id="mode-hint">演示模式不建立真实连接，界面与数据全部本地模拟。</p>
-    </div>
-
-    <div class="set-group">
-      <h4>信令与中继</h4>
-      <div class="set-row">
-        <label>信令服务器（WebSocket）</label>
-        <input class="input" id="input-signal" placeholder="ws://localhost:8787" value="ws://localhost:8787" />
-      </div>
-      <div class="set-row">
-        <label>STUN 服务器</label>
-        <input class="input" id="input-stun" placeholder="stun:stun.l.google.com:19302" value="stun:stun.l.google.com:19302" />
-      </div>
-      <div class="set-row">
-        <label>TURN 中继地址</label>
-        <input class="input" id="input-turn" placeholder="turn:turn.example.com:3478" />
-      </div>
-      <div class="set-row" style="margin-bottom:0">
-        <label>TURN 用户名 / 密码</label>
-        <div class="input-row">
-          <input class="input" id="input-turn-user" placeholder="用户名" />
-          <input class="input" id="input-turn-pass" placeholder="密码" type="password" />
-        </div>
-      </div>
-      <p class="set-hint">局域网通常只需 STUN 或无需服务器；跨公网时 TURN 可穿透对称型 NAT。</p>
-    </div>
-
-    <div class="set-group" style="margin-bottom:4px">
-      <h4>其他</h4>
-      <div class="toggle-row" style="margin-bottom:0">
-        <div>
-          <div class="tr-label">使用真实设备</div>
-          <div class="tr-sub">请求摄像头、麦克风与屏幕权限</div>
-        </div>
-        <button type="button" class="switch" id="switch-realdev-2" aria-pressed="false"></button>
-      </div>
+      <p class="set-hint">STUN / TURN 与 RTCConfiguration 由 Galène 服务器下发，不在浏览器保存中继凭据。</p>
     </div>
   </div>
-  <div class="save-bar">
-    <button class="primary-btn" id="btn-save-settings">
-      <svg class="ic"><use href="#i-check"/></svg> 保存并应用
-    </button>
-  </div>
+  <div class="save-bar"><button class="primary-btn" id="btn-save-settings"><svg class="ic"><use href="#i-check"/></svg> 保存设置</button></div>
 </aside>
 
-<!-- ==================== Help / deploy modal ==================== -->
 <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-label="部署说明">
   <div class="modal-card">
-    <div class="modal-head">
-      <div>
-        <h3>部署说明</h3>
-        <p>先在局域网跑起来，再按需扩展到公网。</p>
-      </div>
-      <button class="icon-btn" data-close-help><svg class="ic"><use href="#i-x"/></svg></button>
-    </div>
+    <div class="modal-head"><div><h3>树莓派与 Galène</h3><p>Raspberry Pi 4B 4GB 可承担小班课堂的 SFU 转发。</p></div><button class="icon-btn" data-close-help><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
-      <div class="tab-bar" id="help-tabs">
-        <button type="button" data-htab="lan" class="is-active">局域网</button>
-        <button type="button" data-htab="wan">公网</button>
-        <button type="button" data-htab="secure">安全上下文</button>
-      </div>
-
+      <div class="tab-bar" id="help-tabs"><button type="button" data-htab="lan" class="is-active">运行</button><button type="button" data-htab="auth">课堂账号</button><button type="button" data-htab="secure">网络与安全</button></div>
       <div class="doc-pane is-active" data-hpanel="lan">
-        <div class="callout info">
-          <svg class="ic"><use href="#i-zap"/></svg>
-          <span>局域网的推荐做法：同一 Wi-Fi 下，一台设备用 HTTPS 静态服务托管页面，另一台直接访问；信令可以使用「手动直连」，无需任何后端。</span>
-        </div>
+        <div class="callout info"><svg class="ic"><use href="#i-zap"/></svg><span>建议树莓派使用 64 位系统和网线。Galène 默认监听 8443，并在没有证书时生成自签证书。</span></div>
         <div class="step-list">
-          <div class="step"><span class="step-n">1</span><div><b>启动一个静态服务</b><span>在项目目录执行 <code>npx serve -l 8443 --ssl-cert cert.pem --ssl-key key.pem</code>，或用任意静态服务器 + 自签证书。屏幕采集要求 HTTPS。</span></div></div>
-          <div class="step"><span class="step-n">2</span><div><b>另一台设备访问</b><span>查看主机局域网 IP（如 <code>192.168.1.20</code>），访问 <code>https://192.168.1.20:8443</code>，首次需信任自签证书。</span></div></div>
-          <div class="step"><span class="step-n">3</span><div><b>用「手动直连」配对</b><span>发起方点击底部 <code>直连</code> 生成邀请码，接收方粘贴后回传应答码，双方即可建立 P2P，文字聊天走 DataChannel。</span></div></div>
-          <div class="step"><span class="step-n">4</span><div><b>开启屏幕与摄像头</b><span>在设置中打开「使用真实设备」，再点击共享屏幕按钮选择窗口。声音通过麦克风同步传输。</span></div></div>
+          <div class="step"><span class="step-n">1</span><div><b>构建 Galène</b><span>安装 Go 后克隆官方仓库，在项目目录执行 <code>CGO_ENABLED=0 go build -ldflags='-s -w'</code>。</span></div></div>
+          <div class="step"><span class="step-n">2</span><div><b>准备目录</b><span>创建 <code>groups</code> 与 <code>data</code>，将 BeamScreen 文件复制到 <code>static/beamscreen/</code>。</span></div></div>
+          <div class="step"><span class="step-n">3</span><div><b>启动并访问</b><span>执行 <code>./galene</code>，打开 <code>https://树莓派IP:8443/beamscreen/</code>；Galène 地址留空即使用同源。</span></div></div>
         </div>
       </div>
-
-      <div class="doc-pane" data-hpanel="wan">
-        <div class="callout">
-          <svg class="ic"><use href="#i-warning"/></svg>
-          <span>跨公网需要一台可达的信令服务器；当双方都在严格 NAT 后时，还需要 TURN 中继转发媒体流。</span>
-        </div>
-        <div class="step-list">
-          <div class="step"><span class="step-n">1</span><div><b>部署信令服务器</b><span>一个 WebSocket 服务即可，负责转发 offer / answer / ICE。可参考下面的最小实现，监听 <code>8787</code> 端口。</span></div></div>
-          <div class="step"><span class="step-n">2</span><div><b>配置 STUN / TURN</b><span>在「设置 → 信令与中继」中填写。TURN 可用 coturn 自建，或用托管服务。TURN 会产生中继流量费用。</span></div></div>
-          <div class="step"><span class="step-n">3</span><div><b>页面走 HTTPS</b><span>把静态页面部署到任意 HTTPS 域名（如 Cloudflare Pages / Vercel / Nginx + Let's Encrypt），信令用 <code>wss://</code>。</span></div></div>
-          <div class="step"><span class="step-n">4</span><div><b>拨号即用</b><span>房间码由信令服务器分配，双方输入同一房间码即可自动完成协商，无需再复制编码。</span></div></div>
-        </div>
-        <div class="codeblock"><span class="c-c">// 最小信令服务器（Node.js + ws），仅做房间内消息转发</span>
-<span class="c-k">import</span> { WebSocketServer } <span class="c-k">from</span> <span class="c-s">'ws'</span>;
-<span class="c-k">const</span> wss = <span class="c-k">new</span> WebSocketServer({ port: <span class="c-s">8787</span> });
-<span class="c-k">const</span> rooms = <span class="c-k">new</span> Map();
-wss.on(<span class="c-s">'connection'</span>, (ws, req) => {
-  ws.on(<span class="c-s">'message'</span>, (raw) => {
-    <span class="c-k">const</span> msg = JSON.parse(raw);
-    <span class="c-k">const</span> peers = rooms.get(msg.room) || <span class="c-k">new</span> Set();
-    peers.add(ws); rooms.set(msg.room, peers);
-    <span class="c-k">for</span> (<span class="c-k">const</span> p <span class="c-k">of</span> peers) <span class="c-k">if</span> (p !== ws) p.send(raw.toString());
-  });
-});</div>
+      <div class="doc-pane" data-hpanel="auth">
+        <div class="callout"><svg class="ic"><use href="#i-warning"/></svg><span>以下只是配置结构示例，请替换两个密码。生产使用建议通过 galenectl 设置散列密码。</span></div>
+        <div class="codeblock">groups/classroom.json
+{
+  "displayName": "浏览器课堂",
+  "max-clients": 12,
+  "autolock": true,
+  "users": {
+    "teacher": { "password": "换成教师密码", "permissions": "op" }
+  },
+  "wildcard-user": {
+    "password": "换成课堂密码", "permissions": "present"
+  }
+}</div>
+        <p class="stat-note" style="margin-top:14px">教师必须拥有 op；学生使用 present 才能主动共享。autolock 会让学生等待教师先到。学生端默认不展示其他学生流，但原版 Galène 没有按订阅者划分源的安全 ACL。</p>
       </div>
-
       <div class="doc-pane" data-hpanel="secure">
-        <div class="callout">
-          <svg class="ic"><use href="#i-warning"/></svg>
-          <span>浏览器只在「安全上下文」中开放 <code>getDisplayMedia</code> 与 <code>getUserMedia</code>：即 <code>https://</code> 页面，或 <code>http://localhost</code>。直接用 <code>http://192.168.x.x</code> 访问时权限会被禁用。</span>
-        </div>
+        <div class="callout"><svg class="ic"><use href="#i-warning"/></svg><span>屏幕与设备采集要求安全上下文。局域网 IP 上的普通 HTTP 不可用，请使用 HTTPS 并信任自签证书，或部署受信任证书。</span></div>
         <div class="step-list">
-          <div class="step"><span class="step-n">A</span><div><b>推荐：自签 HTTPS</b><span>生成证书：<code>openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365</code>，用支持 SSL 的静态服务器托管。</span></div></div>
-          <div class="step"><span class="step-n">B</span><div><b>临时调试：浏览器白名单</b><span>Chrome 打开 <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>，填入 <code>http://192.168.1.20:8080</code> 并重启。仅建议调试使用。</span></div></div>
-          <div class="step"><span class="step-n">C</span><div><b>本机开发</b><span>直接 <code>http://localhost</code> 访问即可，本地回环被视为安全上下文。</span></div></div>
-        </div>
-        <div class="callout ok">
-          <svg class="ic"><use href="#i-shield"/></svg>
-          <span>WebRTC 媒体默认使用 DTLS-SRTP 加密，点对点传输不经过服务器明文；TURN 中继同样保持加密。</span>
+          <div class="step"><span class="step-n">A</span><div><b>同源优先</b><span>页面和 WebSocket 都走 Galène 的 8443 端口，避免额外跨域配置。跨域托管时需在 data/config.json 配置 allowOrigin。</span></div></div>
+          <div class="step"><span class="step-n">B</span><div><b>网络</b><span>放行 TCP 8443；媒体还需要 UDP。课堂内优先有线，Wi-Fi 不要开启 AP 隔离。</span></div></div>
+          <div class="step"><span class="step-n">C</span><div><b>隐私边界</b><span>媒体在发送端与 SFU、SFU 与接收端之间分别加密，并非端到端加密；服务器管理员理论上可访问媒体。</span></div></div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ==================== Manual pairing modal ==================== -->
-<div class="modal" id="pair-modal" role="dialog" aria-modal="true" aria-label="手动直连">
-  <div class="modal-card" style="max-width:560px">
-    <div class="modal-head">
-      <div>
-        <h3>手动直连配对</h3>
-        <p>无需信令服务器，复制粘贴即可在局域网建立 P2P。</p>
-      </div>
-      <button class="icon-btn" data-close-pair><svg class="ic"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="modal-body">
-      <div class="tab-bar pair-tabs" id="pair-tabs">
-        <button type="button" data-ptab="host" class="is-active">我是发起方</button>
-        <button type="button" data-ptab="guest">我是接收方</button>
-      </div>
-
-      <div class="doc-pane is-active" data-ppanel="host">
-        <div class="pair-step">
-          <div class="ps-head"><span>① 生成邀请码，发给对方</span>
-            <button type="button" class="mini-btn" data-copy-target="offer-out">复制</button>
-          </div>
-          <textarea id="offer-out" readonly placeholder="点击下方按钮生成…"></textarea>
-        </div>
-        <button class="primary-btn" id="btn-make-offer" style="margin-bottom:14px">
-          <svg class="ic"><use href="#i-link"/></svg> 生成邀请码
-        </button>
-        <div class="pair-step">
-          <div class="ps-head"><span>③ 粘贴对方返回的应答码</span></div>
-          <textarea id="answer-in" placeholder="粘贴应答码…"></textarea>
-        </div>
-        <button class="primary-btn" id="btn-apply-answer">
-          <svg class="ic"><use href="#i-check"/></svg> 完成连接
-        </button>
-        <div class="pair-status" id="host-status">尚未开始配对。</div>
-      </div>
-
-      <div class="doc-pane" data-ppanel="guest">
-        <div class="pair-step">
-          <div class="ps-head"><span>② 粘贴发起方的邀请码</span></div>
-          <textarea id="offer-in" placeholder="粘贴邀请码…"></textarea>
-        </div>
-        <button class="primary-btn" id="btn-make-answer" style="margin-bottom:14px">
-          <svg class="ic"><use href="#i-refresh"/></svg> 生成应答码
-        </button>
-        <div class="pair-step">
-          <div class="ps-head"><span>把应答码回传给发起方</span>
-            <button type="button" class="mini-btn" data-copy-target="answer-out">复制</button>
-          </div>
-          <textarea id="answer-out" readonly placeholder="生成后出现在这里…"></textarea>
-        </div>
-        <div class="pair-status" id="guest-status">等待输入邀请码。</div>
-      </div>
-    </div>
-  </div>
-</div>
-
+<div id="audio-layer" hidden></div>
 <div class="toast-wrap" id="toast-wrap"></div>
-
-<script src="mock.js"></script>
-<script src="webrtc.js"></script>
+<script src="galene-protocol.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

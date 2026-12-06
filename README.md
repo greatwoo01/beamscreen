@@ -1,125 +1,178 @@
-# BeamScreen
+# BeamScreen · Galène 浏览器课堂
 
-浏览器端的高保真屏幕共享原型：打开网页即可共享屏幕，同时开启摄像头与语音，并支持在线文字聊天。纯静态实现，无构建步骤、无第三方依赖，优先面向局域网直连，也可接入公网信令与 TURN 中继。
+BeamScreen 已改为基于 **Galène 本地 SFU** 的小班课堂客户端，不再使用手动 SDP 邀请码、点对点聊天或模拟连接。
 
-- 仓库：https://github.com/greatwoo01/beamscreen
 - 技术栈：HTML + CSS + 原生 JavaScript + WebRTC
-- 交付形态：纯静态，可直接本地打开或托管到任意静态站点
+- 官方客户端：`ServerConnection` / `Stream`（Galène `static/protocol.js`）
+- 典型规模：10 人以内；服务器可使用 Raspberry Pi 4B 4GB
+- 交付形态：纯静态页面，建议放入 Galène 的 `static/` 目录同源访问
 
-## 功能
+## 已实现
 
-| 能力 | 实现方式 |
+| 能力 | 实现 |
 | --- | --- |
-| 屏幕共享 | `navigator.mediaDevices.getDisplayMedia()`，支持整个屏幕 / 窗口 / 标签页 |
-| 摄像头 | `getUserMedia({ video, audio })`，画中画同屏显示 |
-| 语音对话 | 与摄像头同一路媒体流采集，支持独立静音 |
-| 在线聊天 | RTCDataChannel 点对点传输；演示模式下由本地脚本模拟回复 |
-| 实时状态 | 延迟、码率、分辨率、丢包、候选类型（host / srflx / relay） |
-| 连接方式 | 演示模式 / 手动直连（无服务器）/ 信令服务器（预留接入点） |
-| 部署配置 | STUN、TURN 地址与凭据可在设置面板中填写，保存在 localStorage |
+| 教师 / 学生身份 | 由服务器权限决定：`op` 为教师，`present` 允许学生发布 |
+| 教师授课 | 屏幕、摄像头、麦克风独立开关，屏幕支持 720p / 1080p / 原画 |
+| 学生屏幕巡查 | 教师端多流网格；学生发布 `h/l` 两层 simulcast，未选中请求 `video-low`，选中后请求 `video` |
+| 学生观看 | 默认聚焦教师屏幕，教师屏幕停止后回退到教师摄像头 |
+| 学生画面隔离 | 学生端立即 `abort` 非教师下行流，不渲染、不播放其他学生媒体 |
+| 聊天 | Galène 群聊与历史消息，无本地机器人或 DataChannel 模拟 |
+| 成员状态 | 来自 Galène 的用户与流状态 |
+| 断线恢复 | WebSocket 指数退避重连；恢复后重新发布仍有效的本地媒体 |
+| 真实统计 | 当前选中流的 RTT、码率、分辨率、丢包、编码和 ICE 候选 |
+| 声音控制 | 远端音频独立播放；浏览器阻止自动播放时点击扬声器启用 |
 
-## 快速开始
+学生端视频默认发送高层（最高 3 Mbps）与低层（最高 100 kbps、半分辨率）。不支持 simulcast 的浏览器及 Firefox 回退为单流，此时 `video-low` 请求不保证降低发送带宽；实际编码能力仍取决于浏览器和服务器编解码配置。
 
-项目没有任何依赖，任选一种方式启动：
+每次屏幕、摄像头或麦克风发布都需要本机浏览器权限。教师端不能远程强制学生开启共享。
 
-```bash
-# 方式一：Python 静态服务器（推荐，localhost 属于安全上下文）
-cd beamscreen
-python3 -m http.server 8080
-# 浏览器访问 http://localhost:8080
-```
+## 树莓派部署
 
-```bash
-# 方式二：Node.js
-npx serve .
-```
+### 1. 构建 Galène
 
-也可以直接用 Chrome 打开 `index.html`（`file://`），但推荐用 localhost，媒体权限行为更稳定。
-
-## 使用方式
-
-### 1. 演示模式（默认）
-
-进入房间即可体验完整界面：模拟的共享画面、参会成员、聊天机器人回复、实时码率曲线。不会请求任何设备权限，适合快速预览与演示。
-
-### 2. 真实设备
-
-在首页或设置中打开「使用真实设备」，允许摄像头 / 麦克风权限后：
-
-- 点击底部「共享屏幕」选择要分享的窗口；
-- 摄像头画面显示在右下角画中画；
-- 麦克风、摄像头、屏幕共享均可独立开关。
-
-### 3. 手动直连（局域网，无需服务器）
-
-适合两台设备在同一局域网内互看屏幕：
-
-1. 双方进入同一房间；
-2. 发起方点击底部「直连」→「生成邀请码」；
-3. 把邀请码发给接收方，接收方粘贴后点击「生成应答码」；
-4. 发起方粘贴应答码并点击「完成连接」。
-
-连接建立后，屏幕与语音走 P2P，文字聊天走 DataChannel。邀请码是包含 ICE 候选的完整 SDP，并做了 gzip 压缩 + Base64URL 编码（通常比原始 SDP 缩短 70% 以上）。由于采用非 trickle 方式一次性携带全部候选，**建议在生成邀请码前就开启好摄像头/屏幕共享**，连接后新开启的轨道不会自动重新协商。
-
-## 部署
-
-### 局域网（HTTPS）
-
-`getDisplayMedia` 与 `getUserMedia` 只在安全上下文中可用。直接访问 `http://192.168.x.x` 会被浏览器禁用，需要 HTTPS：
+建议在 Raspberry Pi OS 64-bit 上安装 Go，然后按官方方式构建：
 
 ```bash
-openssl req -x509 -newkey rsa:2048 -nodes \
-  -keyout key.pem -out cert.pem -days 365 \
-  -subj "/CN=192.168.1.20"
-
-npx serve -l 8443 --ssl-cert cert.pem --ssl-key key.pem
+git clone https://github.com/jech/galene.git
+cd galene
+CGO_ENABLED=0 go build -ldflags='-s -w'
+mkdir -p groups data static/beamscreen
 ```
 
-另一台设备访问 `https://192.168.1.20:8443`，首次需信任自签证书。
+跨平台为树莓派构建时使用：
 
-### 公网
-
-1. 将静态页面部署到任意 HTTPS 站点（GitHub Pages / Vercel / Nginx + Let's Encrypt）；
-2. 部署一个 WebSocket 信令服务负责转发 offer / answer / ICE；
-3. 在「设置 → 信令与中继」中填写 STUN / TURN。跨严格 NAT 时需要 TURN 中继。
-
-> 当前「信令服务器」模式是预留接入点：页面会尝试连接 WebSocket 并加入房间，但完整的协商消息处理需要按你自己的信令协议补全。应用内「部署说明 → 公网」提供了一个最小信令服务器示例。
-
-### GitHub Pages
-
-仓库为纯静态结构，可直接开启：
-
-1. Settings → Pages
-2. Source 选择 `Deploy from a branch`，分支 `main`，目录 `/ (root)`
-3. 保存后访问生成的 `https://<username>.github.io/beamscreen/`
-
-Pages 天然提供 HTTPS，可直接用于真实的屏幕共享演示。
-
-## 浏览器兼容性
-
-| 浏览器 | 支持情况 | 说明 |
-| --- | --- | --- |
-| Chrome / Edge | 完整支持 | 推荐使用 |
-| Safari 16+ | 基本可用 | 屏幕共享可用，但采集不到系统声音，部分 `getDisplayMedia` 参数不生效 |
-| Firefox | 可用 | 屏幕共享与 DataChannel 正常 |
-
-## 目录结构
-
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags='-s -w'
 ```
+
+### 2. 安装 BeamScreen
+
+将以下文件复制到 Galène 的 `static/beamscreen/`：
+
+```text
+index.html
+styles.css
+app.js
+galene-protocol.js
+```
+
+在 BeamScreen 项目目录执行示例：
+
+```bash
+cp index.html styles.css app.js galene-protocol.js /path/to/galene/static/beamscreen/
+```
+
+### 3. 配置课堂组
+
+创建 `groups/classroom.json`：
+
+```json
+{
+  "displayName": "浏览器课堂",
+  "max-clients": 12,
+  "autolock": true,
+  "users": {
+    "teacher": {
+      "password": "replace-teacher-password",
+      "permissions": "op"
+    }
+  },
+  "wildcard-user": {
+    "password": "replace-class-password",
+    "permissions": "present"
+  }
+}
+```
+
+请替换示例密码。生产环境建议使用 `galenectl` 创建用户并设置散列密码，而不是长期保存明文密码。
+
+- 教师以 `teacher` 登录，必须拥有 `op`。
+- 学生使用不同的登录名与课堂密码，通过 `wildcard-user` 获得 `present`。
+- `present` 是学生主动共享所必需的；若只允许观看和聊天，可改为 `message`。
+- `autolock` 会让非教师学生在教师不在场时无法新加入。
+
+### 4. 启动与访问
+
+```bash
+./galene
+```
+
+默认地址为 `https://树莓派IP:8443/`。打开：
+
+```text
+https://树莓派IP:8443/beamscreen/
+```
+
+“Galène 地址”留空即使用当前同源地址，组名填写 `classroom`。首次使用自签证书时，每台设备都需要信任证书。
+
+## 网络注意事项
+
+- `getDisplayMedia` 和 `getUserMedia` 需要安全上下文：HTTPS 或 `localhost`。`http://192.168.x.x` 不适合作为正式课堂入口。
+- 至少放行 Galène 的 TCP 8443，以及媒体所需 UDP 端口。公网或严格 NAT 场景按 Galène 文档配置 TURN。
+- 树莓派优先使用网线。Wi-Fi 环境需关闭 AP / 客户端隔离，并避免弱信号和拥挤信道。
+- 页面与 Galène 同源最省事。若继续从 GitHub Pages 等源访问树莓派，除了填写 Galène 地址，还需在 `data/config.json` 配置 `allowOrigin`，例如：
+
+```json
+{
+  "allowOrigin": ["https://greatwoo01.github.io"]
+}
+```
+
+ICE / STUN / TURN 配置由 Galène 服务器下发，BeamScreen 不在浏览器保存 TURN 密码。
+
+## 课堂使用
+
+### 教师
+
+1. 选择“教师进入”，使用具有 `op` 的账号登录。
+2. 点击屏幕、摄像头或麦克风按钮授权并发布。
+3. 学生发布后，其屏幕或摄像头出现在“课堂画面”网格。
+4. 点击任意缩略图，将该流切换为高清并放到主舞台；再次选择其他流即可切换。
+
+### 学生
+
+1. 选择“学生加入”，输入组名、登录名和课堂密码。
+2. 默认只观看教师画面，可参与聊天。
+3. 点击共享按钮并选择屏幕，才会把本人屏幕发布给教师。
+4. 学生端不会把本地共享画面切换到主舞台，避免遮挡教师授课画面；共享状态显示在控制栏。
+
+教师可复制学生加入链接。链接只包含页面地址、组名与学生角色，不包含密码或邀请令牌。
+
+## 权限边界
+
+BeamScreen 利用 Galène 的 `request` / `requestStream` 控制接收画质，并在学生端拒绝非教师下行流。**原版 Galène 的流请求按 label，而不是按 source 做订阅 ACL**，因此“学生不能互看”是此客户端的界面与连接行为，不是防止恶意修改客户端的安全边界。
+
+如果必须把“学生互看”作为服务端强制安全策略，需要为每路学生画面配置独立组与凭据，或扩展 Galène 的订阅授权；仅隐藏 HTML 不等于服务端隔离。
+
+另外，Galène 是 SFU：媒体在发送端到 SFU、SFU 到接收端之间分别使用 DTLS-SRTP 加密，并非端到端加密。服务器管理员理论上可访问媒体。
+
+## 文件
+
+```text
 beamscreen/
-├── index.html    # 页面结构：大厅、房间、设置抽屉、部署说明、手动直连弹窗
-├── styles.css    # 设计令牌与全部样式
-├── app.js        # 视图状态、交互、演示数据渲染、统计面板
-├── webrtc.js     # 媒体采集、RTCPeerConnection、手动信令、DataChannel、getStats
-├── mock.js       # 演示用成员、聊天与曲线数据
+├── index.html           # 大厅、课堂、多流网格、聊天与设置
+├── styles.css           # 原有深色视觉与课堂响应式布局
+├── app.js               # Galène 会话、媒体、角色、聊天、重连与统计
+├── galene-protocol.js   # Galène 官方 JavaScript 客户端，含 MIT 许可
 └── README.md
 ```
 
-## 已知限制
+`galene-protocol.js` 来源：`jech/galene` 的 `static/protocol.js`，本次固定快照为提交 `a625c003292fedcbeac1cedf26c78829870ffeba`。升级服务器时建议同步核对该客户端库。
 
-- 项目不包含后端，也不包含可运行的信令服务器；公网自动协商需要自行部署。
-- 手动直连为 1 对 1，且不会在连接后重新协商新增的媒体轨道。
-- macOS 首次共享屏幕需在「系统设置 → 隐私与安全性 → 屏幕录制」中授权浏览器，部分情况下需重启浏览器。
-- macOS 上的浏览器通常无法采集系统声音，语音仅来自麦克风。
-- 统计面板在演示模式下为模拟数据，真实连接后接入 `RTCPeerConnection.getStats()`。
-- 这是一个交互原型，未做生产级的鉴权、房间管理、错误恢复与多参会者 SFU。
+## 参考
+
+- Galène 官网：https://galene.org/
+- 安装：https://galene.org/galene-install.html
+- 管理与权限：https://galene.org/galene.html
+- 客户端开发：https://galene.org/galene-client.html
+- 协议：https://galene.org/galene-protocol.html
+- 官方最小客户端：https://github.com/jech/galene/tree/master/static/example
+
+## 验证与限制
+
+```bash
+node --check app.js
+node --check galene-protocol.js
+```
+
+项目无构建步骤。浏览器中的实际采集、多人媒体与证书信任仍需在目标树莓派和课堂设备上联调；静态检查不能替代真实 WebRTC 网络测试。
